@@ -3,10 +3,43 @@ plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
 version = '0.1.0'
 base { archivesName = 'REFLEX' }
 
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'reflex-test'
+        enableGameTests = false
+        eula = true
+    }
+}
+
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
     mappings loom.officialMojangMappings()
-    modImplementation 'net.fabricmc:fabric-loader:0.18.1'
+    modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+    // Fabric API is only used by the launch test. REFLEX.jar needs no other mods.
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11'
+    productionRuntimeMods 'net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11'
 }
 
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+tasks.register('gametestModJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+}
+
+tasks.register('remapGametestModJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn tasks.gametestModJar
+    inputFile = tasks.gametestModJar.archiveFile
+    classpath.from(sourceSets.gametest.compileClasspath)
+    archiveClassifier = 'gametest'
+    addNestedDependencies = false
+}
+
+// Starts real Minecraft with the release jar and drives the menu.
+tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(tasks.remapJar, tasks.remapGametestModJar)
+    jvmArgs.add('-Dfabric.client.gametest')
+    jvmArgs.add('-Dfabric.client.gametest.disableNetworkSynchronizer=true')
+    useXVFB = true
+}
