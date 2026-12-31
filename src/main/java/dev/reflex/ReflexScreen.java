@@ -1,6 +1,7 @@
 package dev.reflex;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +21,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ParticleStatus;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.opengl.GL11;
 
 public class ReflexScreen extends Screen {
     private static final String[] TABS = {"HOME", "PERFORMANCE", "HUD", "SETTINGS"};
@@ -47,7 +47,7 @@ public class ReflexScreen extends Screen {
 
     @Override
     protected void init() {
-        try { gpu = String.valueOf(GL11.glGetString(GL11.GL_RENDERER)); } catch (Exception ignored) {}
+        try { gpu = RenderSystem.getDevice().getRenderer(); } catch (RuntimeException | LinkageError ignored) {}
         rows.clear();
         Options o = minecraft.options;
         Config c = Config.get();

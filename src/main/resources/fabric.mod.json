@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "reflex",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "REFLEX",
   "description": "REFLEX client menu, HUD and performance presets.",
   "environment": "client",

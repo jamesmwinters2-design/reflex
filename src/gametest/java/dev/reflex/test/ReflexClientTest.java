@@ -1,6 +1,7 @@
 package dev.reflex.test;
 
 import dev.reflex.Config;
+import dev.reflex.Hud;
 import dev.reflex.HudEditScreen;
 import dev.reflex.ReflexScreen;
 import java.nio.file.Files;
@@ -16,6 +17,10 @@ public class ReflexClientTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(100);
+            context.runOnClient(mc -> {
+                for (String id : new String[] {"Ping", "RAM", "Preset"}) Config.get().hud.get(id).on = true;
+            });
+            context.waitTicks(5);
             context.takeScreenshot("1-hud");
 
             open(context);
@@ -37,7 +42,14 @@ public class ReflexClientTest implements FabricClientGameTest {
             context.takeScreenshot("6-search");
 
             close(context);
-            context.takeScreenshot("7-hud-potato");
+            for (int i = 0; i < 3; i++) {
+                context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                context.waitTicks(2);
+                context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                context.waitTicks(2);
+            }
+            check(context.computeOnClient(mc -> Hud.leftCps() > 0), "CPS counts clicks");
+            context.takeScreenshot("7-hud-all");
 
             // drag the FPS counter in the HUD editor
             open(context);
@@ -54,6 +66,7 @@ public class ReflexClientTest implements FabricClientGameTest {
             context.waitTicks(3);
             context.takeScreenshot("8-hud-editor");
             close(context);
+            check(context.computeOnClient(mc -> Hud.broken().isEmpty()), "no HUD errors");
 
             // settings survive a reload, and a corrupt file falls back to defaults
             context.runOnClient(mc -> {
