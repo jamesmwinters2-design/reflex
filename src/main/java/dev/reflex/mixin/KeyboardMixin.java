@@ -22,6 +22,9 @@ public class KeyboardMixin {
         } else if (mc.screen instanceof ReflexScreen menu && !menu.isBinding()) {
             menu.onClose();
             ci.cancel();
+        } else if (mc.screen instanceof HudEditScreen) {
+            mc.setScreen(null);
+            ci.cancel();
         }
     }
 }

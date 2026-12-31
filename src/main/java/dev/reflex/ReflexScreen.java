@@ -1,5 +1,6 @@
 package dev.reflex;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -36,12 +37,13 @@ public class ReflexScreen extends Screen {
     private String search = "";
     private int scroll;
     private boolean binding;
+    private long typingFrom = System.currentTimeMillis() + 100;
     private Row sliding;
     private String gpu = "Unknown";
 
     public ReflexScreen() { super(Component.literal("REFLEX")); }
 
-    boolean isBinding() { return binding; }
+    public boolean isBinding() { return binding; }
 
     @Override
     protected void init() {
@@ -135,9 +137,7 @@ public class ReflexScreen extends Screen {
     }
 
     private static String keyName(int key) {
-        if (key == GLFW.GLFW_KEY_LEFT_ALT) return "LEFT ALT";
-        String n = GLFW.glfwGetKeyName(key, 0);
-        return n == null ? "KEY " + key : n.toUpperCase(Locale.ROOT);
+        return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString().toUpperCase(Locale.ROOT);
     }
 
     private List<Row> visible() {
@@ -285,6 +285,7 @@ public class ReflexScreen extends Screen {
         if (binding) {
             if (event.key() != GLFW.GLFW_KEY_ESCAPE) Config.get().menuKey = event.key();
             binding = false;
+            typingFrom = System.currentTimeMillis() + 100;
             return true;
         }
         if (event.key() == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
@@ -297,7 +298,7 @@ public class ReflexScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (!binding && search.length() < 24) {
+        if (!binding && System.currentTimeMillis() >= typingFrom && search.length() < 24) {
             search += event.codepointAsString();
             scroll = 0;
         }
@@ -305,10 +306,9 @@ public class ReflexScreen extends Screen {
     }
 
     @Override
-    public void onClose() {
+    public void removed() {
         minecraft.options.save();
         Config.save();
-        super.onClose();
     }
 
     @Override

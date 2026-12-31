@@ -58,9 +58,11 @@ public class HudEditScreen extends Screen {
 
     @Override
     public void onClose() {
-        Config.save();
         minecraft.setScreen(new ReflexScreen());
     }
+
+    @Override
+    public void removed() { Config.save(); }
 
     @Override
     public boolean isPauseScreen() { return false; }
