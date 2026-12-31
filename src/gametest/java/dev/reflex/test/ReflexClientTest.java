@@ -61,7 +61,11 @@ public class ReflexClientTest implements FabricClientGameTest {
                 check(Config.get().preset.equals("POTATO"), "saved preset");
                 check(Config.get().hud.get("FPS").x > 150, "saved HUD position");
                 Path file = FabricLoader.getInstance().getConfigDir().resolve("reflex.json");
-                Files.writeString(file, "{ not json");
+                try {
+                    Files.writeString(file, "{ not json");
+                } catch (java.io.IOException e) {
+                    throw new AssertionError(e);
+                }
                 Config.load();
                 check(Config.get().preset.equals("CUSTOM") && Config.get().menuKey == GLFW.GLFW_KEY_LEFT_ALT,
                         "corrupt config fallback");
