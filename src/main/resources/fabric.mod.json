@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "reflex",
+  "version": "0.1.0",
+  "name": "REFLEX",
+  "description": "REFLEX client menu, HUD and performance presets.",
+  "environment": "client",
+  "mixins": ["reflex.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21" }
+}

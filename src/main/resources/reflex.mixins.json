@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.reflex.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["KeyboardMixin", "GuiMixin", "FramerateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

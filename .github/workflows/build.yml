@@ -1,0 +1,22 @@
+name: Build REFLEX
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.2.1' }
+      - run: gradle build --stacktrace
+      - run: cp build/libs/REFLEX-0.1.0.jar REFLEX.jar && unzip -l REFLEX.jar
+      - uses: actions/upload-artifact@v4
+        with: { name: REFLEX, path: REFLEX.jar }
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "build-${{ github.run_number }}" REFLEX.jar --title "REFLEX build ${{ github.run_number }}" --notes "Minecraft 1.21.11, Fabric Loader 0.18.1+"
